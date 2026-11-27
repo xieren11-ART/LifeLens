@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sg-cea-rental-scams",
+    "title": "Rental scams",
+    "url": "https://www.cea.gov.sg/consumers/rental-scams/",
+    "type": "official",
+    "region": "SG",
+    "topic": "看房前被要求付款时如何核实",
+    "supports": "对方自称持牌中介时，可以用他广告上或联系用的电话号码在 CEA 公共名册搜索；搜不到中介个人页面，说明该号码没在 CEA 登记。",
+    "deposit_supports": "看房或租房本身不需要先付款，可先和持牌中介实地看房确认房源存在。对先交订金只能提示值得先核实。",
+    "applies_when": "对方自称中介",
+    "does_not_apply_when": "房东自己出租",
+    "page_updated": "2026-06-25",
+    "verified_on": "2026-11-26",
+    "next_step": {
+      "title": "CEA Public Register（名册搜索，不是本条证据页）",
+      "url": "https://eservices.cea.gov.sg/aceas/public-register/",
+      "type": "official"
+    },
+    "keywords": ["订金", "中介", "预付", "付款"]
+  }
+]
