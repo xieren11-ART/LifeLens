@@ -56,7 +56,7 @@ python -m knowledge --check
 ]
 ```
 
-`--check` 输出 `records.json 校验通过，共 1 条`；有问题时逐行列出并返回 1。
+`--check` 输出 `records.json 校验通过，共 N 条`（N 为当前记录数）；有问题时逐行列出并返回 1。
 
 ## 三类问法（测试用例）
 

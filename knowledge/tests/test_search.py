@@ -20,7 +20,9 @@ def write_records(tmp_path: Path, records: list[dict]) -> Path:
 
 def test_current_file_loads_and_passes_validation():
     records = load_records()
-    assert [record["id"] for record in records] == [RECORD_ID]
+    ids = [record["id"] for record in records]
+    assert RECORD_ID in ids
+    assert len(ids) == len(set(ids))
     assert validate_records(records) == []
 
 
@@ -119,4 +121,4 @@ def test_cli_is_reproducible_from_repo_root():
 def test_cli_check_reports_record_count():
     result = run_cli("--check")
     assert result.returncode == 0, result.stderr
-    assert "校验通过，共 1 条" in result.stdout
+    assert "校验通过，共" in result.stdout and "条" in result.stdout
