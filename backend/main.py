@@ -15,9 +15,12 @@ from pydantic import BaseModel, Field
 from analyze import (
     alerts_from_candidates,
     analyze_rules,
+    answer_turn,
     budget_alert,
     drop_forbidden,
     example_alerts,
+    strip_forbidden,
+    EMPTY_REPLY,
 )
 from knowledge import load_records
 from model_client import ModelError, propose
@@ -71,6 +74,7 @@ app.add_middleware(
 class AnalyzeRequest(BaseModel):
     text: str
     budget_sgd: float | None = Field(default=None, ge=0)
+    sources: list[str] | None = None
 
     model_config = {
         "json_schema_extra": {
@@ -101,6 +105,46 @@ class AnalyzeResponse(BaseModel):
     alerts: list[Alert]
 
 
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage]
+    budget_sgd: float | None = Field(default=None, ge=0)
+    sources: list[str] | None = None
+
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "月租 1000 新币，先交 300 新币订金可以保留房源。",
+                        }
+                    ]
+                },
+                {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Clementi 月租 1000 新币，先交 300 新币订金可以保留房源。",
+                        }
+                    ],
+                    "sources": ["experience", "propertyguru", "ninety_nine"],
+                },
+            ]
+        }
+    }
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    alerts: list[Alert]
+
+
 def _retryable(mode: str) -> UTF8JSONResponse:
     return UTF8JSONResponse(
         status_code=503,
@@ -109,11 +153,16 @@ def _retryable(mode: str) -> UTF8JSONResponse:
     )
 
 
-def _alerts_for_mode(text: str, budget_sgd: float | None, mode: str) -> list[dict]:
+def _alerts_for_mode(
+    text: str,
+    budget_sgd: float | None,
+    mode: str,
+    sources: list[str] | None = None,
+) -> list[dict]:
     if mode == "example":
         return example_alerts(text)
     if mode == "rules":
-        return analyze_rules(text, budget_sgd)
+        return analyze_rules(text, budget_sgd, sources)
     if mode == "model":
         candidates = propose(text, list(load_records()))
         alerts = alerts_from_candidates(text, candidates)
@@ -136,10 +185,40 @@ def analyze(body: AnalyzeRequest, response: Response):
     mode = analyze_mode()
     response.headers["X-Analyze-Mode"] = mode
     try:
-        alerts = drop_forbidden(_alerts_for_mode(body.text, body.budget_sgd, mode))
+        alerts = drop_forbidden(
+            _alerts_for_mode(body.text, body.budget_sgd, mode, body.sources)
+        )
     except ModelError:
         return _retryable(mode)
     return {"alerts": alerts}
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+def chat(body: ChatRequest, response: Response):
+    cleaned = []
+    for item in body.messages:
+        role = item.role.strip().lower()
+        content = item.content.strip()
+        if role not in ("user", "assistant"):
+            raise HTTPException(status_code=422, detail="role 必须是 user 或 assistant")
+        if content:
+            cleaned.append({"role": role, "content": content})
+    users = [item["content"] for item in cleaned if item["role"] == "user"]
+    if not users:
+        raise HTTPException(status_code=422, detail="对话不能为空")
+    mode = analyze_mode()
+    response.headers["X-Analyze-Mode"] = mode
+    if mode == "example":
+        alerts = drop_forbidden(example_alerts(users[-1]))
+        return {"reply": alerts[0]["message"], "alerts": alerts}
+    turn = answer_turn(
+        cleaned,
+        body.budget_sgd,
+        body.sources,
+    )
+    alerts = drop_forbidden(turn["alerts"])
+    reply = strip_forbidden(turn["reply"]) or EMPTY_REPLY
+    return {"reply": reply, "alerts": alerts}
 
 
 @app.exception_handler(RequestValidationError)
