@@ -27,7 +27,7 @@ export interface Platform {
 // 四个检索来源，与 Page 3 来源行一致
 export const PLATFORMS: Platform[] = [
   { id: 'propertyguru', name: 'PropertyGuru', purpose: '房源与租金', checked: true, type: 'official' },
-  { id: 'maps', name: 'Google Maps', purpose: '交通与周边生活', checked: true, type: 'official' },
+  { id: 'maps', name: 'Google Maps', purpose: '交通与周边生活', checked: false, type: 'official' },
   { id: 'xhs', name: '小红书', purpose: '当地生活体验', checked: false, type: 'experience' },
   { id: 'zhihu', name: '知乎', purpose: '知识与经验', checked: true, type: 'official' },
 ]

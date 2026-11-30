@@ -62,13 +62,13 @@ export function SearchResults({
     <div className="results-page">
       <div className="results-scroll">
         <h1 className="results-title">检索结果</h1>
-        <p className="results-group-label">共检索到18条房源在公开信息中明确符合需求</p>
+        <p className="results-group-label">设计示例 · 条件符合的房源</p>
         <div className="photo-list">{exact.map(card)}</div>
         <button className="more-link" onClick={() => setShowAll((v) => !v)}>
           {showAll ? '收起' : '查看更多'} <IconChevron size={14} color={COLORS.blue} />
         </button>
 
-        <p className="results-group-label results-group-label--second">另有23条房源符合部分信息</p>
+        <p className="results-group-label results-group-label--second">设计示例 · 部分信息待核实</p>
         <div className="photo-list">{partial.map(card)}</div>
       </div>
     </div>

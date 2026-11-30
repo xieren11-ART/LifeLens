@@ -122,5 +122,6 @@ def _post(raw: object) -> dict | None:
         "title": title,
         "author": str(raw.get("AuthorName") or "").strip() or "知乎网友",
         "excerpt": first_sentences(str(raw.get("ContentText") or "")),
+        "passage": _EMPH.sub("", str(raw.get("ContentText") or ""))[:1800],
         "url": url,
     }

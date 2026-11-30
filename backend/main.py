@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from analyze import (
+    FORBIDDEN_PHRASES,
     alerts_from_candidates,
     analyze_rules,
     answer_turn,
@@ -24,6 +25,8 @@ from analyze import (
 )
 from knowledge import load_records
 from model_client import ModelError, propose
+from rental_advice import answer as rental_advice
+import listing_followup
 
 
 def load_local_env() -> None:
@@ -112,6 +115,7 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage]
+    summarize: bool = False
     budget_sgd: float | None = Field(default=None, ge=0)
     sources: list[str] | None = None
 
@@ -140,9 +144,47 @@ class ChatRequest(BaseModel):
     }
 
 
+class AdviceSource(BaseModel):
+    title: str
+    url: str
+    kind: str
+    excerpt: str | None = None
+
+
+class AdvicePoint(BaseModel):
+    text: str
+    sources: list[AdviceSource]
+
+
+class Advice(BaseModel):
+    status: str
+    points: list[AdvicePoint]
+    notice: str
+
+
 class ChatResponse(BaseModel):
     reply: str
     alerts: list[Alert]
+    summary: Advice | None = None
+    batch_id: str | None = None
+
+
+class BatchQuestion(BaseModel):
+    batch_id: str = Field(min_length=1, max_length=80)
+    question: str = Field(min_length=1, max_length=800)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=6)
+
+
+@app.post("/api/chat/follow-up", response_model=Advice, response_model_exclude_none=True)
+def follow_up(body: BatchQuestion):
+    question = body.question.strip()
+    if not question:
+        raise HTTPException(status_code=422, detail="请输入想追问的问题")
+    batch = listing_followup.recall(body.batch_id)
+    if batch is None:
+        raise HTTPException(status_code=410, detail="这批房源的追问已过期，请重新检索。")
+    history = [{"role": m.role, "content": m.content[:1600]} for m in body.history if m.role in ("user", "assistant")]
+    return listing_followup.follow_up(batch, question, history, FORBIDDEN_PHRASES)
 
 
 def _retryable(mode: str) -> UTF8JSONResponse:
@@ -193,7 +235,7 @@ def analyze(body: AnalyzeRequest, response: Response):
     return {"alerts": alerts}
 
 
-@app.post("/api/chat", response_model=ChatResponse)
+@app.post("/api/chat", response_model=ChatResponse, response_model_exclude_none=True)
 def chat(body: ChatRequest, response: Response):
     cleaned = []
     for item in body.messages:
@@ -215,8 +257,16 @@ def chat(body: ChatRequest, response: Response):
         cleaned,
         body.budget_sgd,
         body.sources,
+        research=body.summarize,
     )
     alerts = drop_forbidden(turn["alerts"])
+    if body.summarize:
+        question = users[-1]
+        if body.budget_sgd is not None:
+            question += f"（月租预算上限 {body.budget_sgd:g} 新币）"
+        summary = rental_advice(question, alerts, FORBIDDEN_PHRASES)
+        reply = "\n".join(filter(None, [summary["notice"], *(point["text"] for point in summary["points"])]))
+        return {"summary": summary, "reply": reply, "alerts": alerts, "batch_id": listing_followup.remember(question, alerts)}
     reply = strip_forbidden(turn["reply"]) or EMPTY_REPLY
     return {"reply": reply, "alerts": alerts}
 

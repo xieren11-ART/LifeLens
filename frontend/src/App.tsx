@@ -10,12 +10,17 @@ import { FilterConditions } from './components/FilterConditions'
 export default function App() {
   const [selectedId, setSelectedId] = useState('pg-1')
 
+  if (new URLSearchParams(window.location.search).get('view') === 'search') {
+    return <main className="live-search"><SearchHome /></main>
+  }
+
   return (
     <div className="app">
       <header className="app-header">
         <div className="app-title">
           <span className="app-brand">LifeLens</span>
           <h1>手机界面预览</h1>
+          <a href="?view=search">打开房源搜索</a>
         </div>
         <p>React + TypeScript · 依据 Page 3 设计稿还原，共 11 个界面。点击页面内的按钮可以切换状态与来源。WhatsApp 场景仅演示助手在聊天中的表现，不属于产品本身。</p>
       </header>
@@ -33,11 +38,11 @@ export default function App() {
           <SearchHome initial="recognized" />
         </PhoneFrame>
 
-        <PhoneFrame title="04 · 房源检索二级界面 · 检索结果">
+        <PhoneFrame title="04 · 设计示例 / 房源检索结果">
           <SearchResults selectedId={selectedId} onOpen={setSelectedId} />
         </PhoneFrame>
 
-        <PhoneFrame title="05 · 房源检索三级界面 · 来源缩略图">
+        <PhoneFrame title="05 · 设计示例 / 来源缩略图">
           <SourceDetail selectedId={selectedId} onSelect={setSelectedId} />
         </PhoneFrame>
 

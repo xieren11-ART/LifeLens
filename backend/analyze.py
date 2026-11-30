@@ -6,6 +6,8 @@ import re
 
 from knowledge import get_record, load_records, search_records
 from model_client import answer_gap
+import propertyguru
+import xiaohongshu
 from zhihu_search import UNAVAILABLE, search_global, search_zhihu
 
 DEPOSIT_RECORD_ID = "sg-cea-rental-scams"
@@ -222,7 +224,7 @@ def location_alert(text: str) -> dict | None:
 def normalize_sources(sources: list[str] | None) -> list[str]:
     if sources is None:
         return [EXPERIENCE_SOURCE]
-    allowed = [EXPERIENCE_SOURCE, *LISTING_SITES]
+    allowed = [EXPERIENCE_SOURCE, xiaohongshu.SOURCE, *LISTING_SITES]
     picked: list[str] = []
     for item in sources:
         if item in allowed and item not in picked:
@@ -261,12 +263,20 @@ def analyze_rules(
         alerts.append(budget)
     gap_note = None
     gap_failed = False
-    if allow_model and not official_alerts(alerts) and not _negated_deposit_text(text):
+    prefs = propertyguru.Preferences.read(text, budget_sgd)
+    searching_rentals = "propertyguru" in selected and propertyguru.listing_intent(text, prefs)
+    if (allow_model and EXPERIENCE_SOURCE in selected and not searching_rentals
+            and not official_alerts(alerts) and not _negated_deposit_text(text)):
         gap_note, gap_failed, matched = _gap_reply(text, history)
         alerts = matched + alerts
     if search_external:
-        alerts.extend(experience_alerts(text, official_alerts(alerts), selected))
-        alerts.extend(listing_alerts(text, selected))
+        if xiaohongshu.SOURCE in selected:
+            alerts.extend(xiaohongshu.note_alerts(text))
+        if searching_rentals and EXPERIENCE_SOURCE in selected and not official_alerts(alerts):
+            alerts.extend(rental_experience(text, prefs))
+        else:
+            alerts.extend(experience_alerts(text, official_alerts(alerts), selected))
+        alerts.extend(listing_alerts(text, selected, prefs))
     if gap_note:
         alerts.append(gap_note)
     elif gap_failed and not alerts:
@@ -336,6 +346,29 @@ def experience_alerts(text: str, officials: list[dict], sources: list[str]) -> l
     return alerts
 
 
+def rental_experience(text: str, prefs: propertyguru.Preferences) -> list[dict]:
+    query = " ".join([*prefs.places, "新加坡", "租房攻略"])
+    result = search_zhihu(query)
+    if result["status"] == "failed":
+        return [{"quote": text.strip(), "message": UNAVAILABLE, "sources": []}]
+    ranked = []
+    for item in result["items"]:
+        title = item.get("title") or ""
+        if not re.search(r"租房|租屋|租金|租赁|找房|校外住宿", title):
+            continue
+        places = propertyguru.locations(title + " " + (item.get("excerpt") or ""))
+        specific = bool(set(places).intersection(prefs.places))
+        if prefs.places and places and not specific:
+            continue
+        if not specific and "新加坡" not in title and "狮城" not in title:
+            continue
+        alert = _experience_alert(text.strip(), item)
+        alert["message"] = "涉及所选地点的租房经验" if specific else "新加坡通用租房参考"
+        ranked.append((not specific, alert))
+    ranked.sort(key=lambda entry: entry[0])
+    return [alert for _, alert in ranked[:2]]
+
+
 def _experience_quotes(text: str, officials: list[dict]) -> list[str]:
     quotes: list[str] = []
     for official in officials:
@@ -387,6 +420,7 @@ def _experience_alert(quote: str, item: dict) -> dict:
     return {
         "quote": quote,
         "message": "",
+        "_passage": item.get("passage") or item.get("excerpt") or "",
         "sources": [{"title": title, "url": item.get("url"), "type": "experience"}],
     }
 
@@ -423,7 +457,18 @@ def listing_quote(text: str) -> str | None:
     return None
 
 
-def listing_alerts(text: str, sources: list[str]) -> list[dict]:
+def listing_alerts(text: str, sources: list[str], prefs: propertyguru.Preferences | None = None) -> list[dict]:
+    alerts = []
+    if "propertyguru" in sources:
+        prefs = prefs or propertyguru.Preferences.read(text)
+        if propertyguru.listing_intent(text, prefs):
+            alerts.extend(propertyguru.search_alerts(text, prefs))
+    others = [name for name in sources if name != "propertyguru"]
+    alerts.extend(_other_listing_alerts(text, others))
+    return alerts
+
+
+def _other_listing_alerts(text: str, sources: list[str]) -> list[dict]:
     chosen = [(name, LISTING_SITES[name]) for name in sources if name in LISTING_SITES]
     if not chosen:
         return []
@@ -463,7 +508,7 @@ def _missing_listing(quote: str, chosen: list[tuple[str, tuple[str, str]]]) -> d
     labels = "、".join(label for _name, (_host, label) in chosen)
     return {
         "quote": quote,
-        "message": f"{labels} 暂时不在知乎全网索引里，没有搜到房源。",
+        "message": f"本次在知乎索引中没有找到{labels}的房源。",
         "sources": [],
     }
 
@@ -491,7 +536,7 @@ def looks_like_listing(text: str) -> bool:
     return not (len(text) < 24 and _QUESTION.search(text.strip()))
 
 
-def answer_turn(messages: list[dict], budget_sgd: float | None, sources: list[str] | None) -> dict:
+def answer_turn(messages: list[dict], budget_sgd: float | None, sources: list[str] | None, *, research: bool = False) -> dict:
     users = [str(item.get("content") or "").strip() for item in messages if item.get("role") == "user"]
     users = [item for item in users if item]
     if not users:
@@ -511,7 +556,7 @@ def answer_turn(messages: list[dict], budget_sgd: float | None, sources: list[st
         if _follow_up_covered(current, preview):
             alerts = preview
             return {"reply": _reply_from(alerts), "alerts": alerts}
-    alerts = analyze_rules(text, budget_sgd, sources, history=messages)
+    alerts = analyze_rules(text, budget_sgd, sources, allow_model=not research, history=messages)
     return {"reply": _reply_from(alerts), "alerts": alerts}
 
 

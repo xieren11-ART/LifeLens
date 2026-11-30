@@ -2,11 +2,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from analyze import (
-    LISTING_UNAVAILABLE,
     ZHIDA_UNAVAILABLE,
     drop_forbidden,
     listing_alerts,
-    listing_query,
 )
 from knowledge import search_records
 from main import app
@@ -456,57 +454,41 @@ def test_chat_user_message_returns_the_deposit_alert(client):
     assert "建议先核实" in body["reply"]
 
 
+@pytest.fixture(autouse=True)
+def no_live_property_search(monkeypatch):
+    monkeypatch.setattr("propertyguru.search_index", lambda query: {"status": "empty", "items": []})
+
+
 def test_listing_empty_names_the_sites(monkeypatch):
-    monkeypatch.setattr(
-        "analyze.search_global",
-        lambda query, hosts: {"status": "empty", "items": []},
-    )
-    alerts = listing_alerts("Clementi 月租 1000 新币。", ["propertyguru", "ninety_nine"])
-    assert alerts[0]["quote"] == "月租 1000 新币"
-    assert alerts[0]["quote"] in "Clementi 月租 1000 新币。"
-    assert "PropertyGuru、99.co 暂时不在知乎全网索引里，没有搜到房源。" == alerts[0]["message"]
-    assert alerts[0]["sources"] == []
+    monkeypatch.setattr("analyze.search_global", lambda *args: {"status": "empty", "items": []})
+    text = "Clementi 月租 1000 新币。"
+    pg, other = listing_alerts(text, ["propertyguru", "ninety_nine"])
+    assert pg["quote"] in text
+    assert "未找到" in pg["message"] and pg["sources"][0]["type"] == "listing_search"
+    assert "99.co" in other["message"] and not other["sources"]
 
 
 def test_listing_failure_stays_unavailable(monkeypatch):
-    monkeypatch.setattr(
-        "analyze.search_global",
-        lambda query, hosts: {"status": "failed", "items": []},
-    )
-    alerts = listing_alerts("Clementi 月租 1000 新币。", ["propertyguru"])
-    assert alerts == [
-        {"quote": "月租 1000 新币", "message": LISTING_UNAVAILABLE, "sources": []}
-    ]
+    monkeypatch.setattr("propertyguru.search_index", lambda q: {"status": "failed", "items": []})
+    alert, = listing_alerts("Clementi 月租 1000 新币。", ["propertyguru"])
+    assert "暂不可用" in alert["message"]
+    assert alert["sources"][0]["type"] == "listing_search"
 
 
 def test_listing_without_place_or_rent_does_not_search(monkeypatch):
-    def fail(query, hosts):
+    def fail(*args):
         raise AssertionError("should not search")
-
-    monkeypatch.setattr("analyze.search_global", fail)
-    alerts = listing_alerts("这间房可以养一只猫吗", ["propertyguru"])
-    assert alerts == []
+    monkeypatch.setattr("propertyguru.search_index", fail)
+    assert listing_alerts("这间房可以养一只猫吗", ["propertyguru"]) == []
 
 
-def test_listing_names_sites_without_matching_links(monkeypatch):
-    monkeypatch.setattr(
-        "analyze.search_global",
-        lambda query, hosts: {
-            "status": "ok",
-            "items": [
-                {
-                    "url": "https://www.propertyguru.com.sg/listing/1",
-                    "title": "Clementi room",
-                    "excerpt": "月租广告。",
-                }
-            ],
-        },
-    )
-    alerts = listing_alerts("Clementi 月租 1000 新币。", ["propertyguru", "ninety_nine"])
-    assert alerts[0]["sources"][0]["type"] == "listing"
-    assert "PropertyGuru" in alerts[0]["message"]
-    assert alerts[1]["message"] == "99.co 暂时不在知乎全网索引里，没有搜到房源。"
-    assert alerts[1]["sources"] == []
+def test_other_listing_sites_keep_their_matched_and_missing_results(monkeypatch):
+    monkeypatch.setattr("analyze.search_global", lambda *args: {"status": "ok", "items": [
+        {"url": "https://www.99.co/example", "title": "Room", "excerpt": "For rent"}]})
+    hit, missing = listing_alerts("Clementi 月租 1000 新币。", ["ninety_nine", "edgeprop"])
+    assert hit["sources"][0]["type"] == "listing"
+    assert "99.co" in hit["message"]
+    assert "EdgeProp" in missing["message"] and not missing["sources"]
 
 
 def test_chat_reply_includes_deposit_and_listing_notice(client, monkeypatch):
@@ -524,7 +506,7 @@ def test_chat_reply_includes_deposit_and_listing_notice(client, monkeypatch):
     assert response.status_code == 200
     reply = response.json()["reply"]
     assert "建议先核实" in reply
-    assert "PropertyGuru 暂时不在知乎全网索引里，没有搜到房源。" in reply
+    assert "PropertyGuru" in reply and "未找到" in reply
     assert reply.index("建议先核实") < reply.index("PropertyGuru")
 
 
@@ -616,7 +598,7 @@ def test_chat_zhida_failure_keeps_the_listing_notice(client, monkeypatch):
     )
     assert response.status_code == 200
     reply = response.json()["reply"]
-    assert "PropertyGuru 暂时不在知乎全网索引里，没有搜到房源。" in reply
+    assert "PropertyGuru" in reply and "未找到" in reply
     assert ZHIDA_UNAVAILABLE not in reply
 
 

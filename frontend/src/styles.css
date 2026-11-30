@@ -412,3 +412,35 @@ ul { padding: 0; list-style: none; }
   .app { padding: 20px 12px 40px; }
   .gallery { justify-content: center; }
 }
+
+.live-search { max-width: 620px; min-height: 100dvh; margin: 0 auto; background: var(--canvas); }
+.live-search .home-page { height: auto; }
+.live-search .home-scroll { overflow: visible; }
+.live-search .state-badge, .live-search .history-btn, .live-search .import-row,
+.live-search .detail-link { display: none; }
+.live-search .home-content { padding-bottom: 2rem; }
+.search-feedback h2 { font-size: 17px; margin-bottom: 6px; }
+.search-feedback .ai-summary { padding: 14px; }
+.search-feedback .ai-summary p { font-size: 14px; line-height: 1.6; font-weight: 400; }
+.search-feedback li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.search-feedback small { display: block; color: var(--muted); margin-top: 4px; }
+.search-feedback a { overflow-wrap: anywhere; }
+.source-actions .checkbox:disabled:not(.on) { opacity: .45; }
+
+.xhs-notes h2 { font-size: 17px; margin-bottom: 6px; }
+.xhs-notes p, .xhs-notes li { font-size: 14px; line-height: 1.6; font-weight: 400; }
+.xhs-notes li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.xhs-notes small { display: block; color: var(--muted); }
+.xhs-notes summary { cursor: pointer; color: var(--blue); }
+.xhs-notes > a { display: inline-block; margin: 8px 0 2px; }
+
+.rental-advice { background: var(--surface); border: 1px solid var(--border); }
+.rental-advice .advice-point { margin-top: 12px; }
+.rental-advice .ai-links a { overflow-wrap: anywhere; }
+.rental-follow-up form { display: grid; gap: 8px; margin-top: 12px; }
+.rental-follow-up label { color: var(--body); font-size: 14px; }
+.rental-follow-up input { width: 100%; min-height: 48px; padding: 10px; border-radius: 9px; border: 1px solid var(--border); color: var(--ink); font: inherit; font-size: 1rem; }
+.rental-follow-up button { justify-self: end; min-height: 48px; }
+.rental-follow-up summary { cursor: pointer; color: var(--blue); }
+.follow-up-turn { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+.follow-up-turn h3 { font-size: 15px; margin-bottom: 6px; }

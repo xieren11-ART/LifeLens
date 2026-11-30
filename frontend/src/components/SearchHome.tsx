@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { XiaohongshuNotes, isXiaohongshuAlert } from './XiaohongshuNotes'
+import { AdviceBody, RentalFollowUp, type Advice } from './RentalFollowUp'
 import { COLORS, PLATFORMS, SAMPLE_QUERY } from '../data'
 import type { PlatformId } from '../data'
-import { FilterConditions } from './FilterConditions'
 import {
   IconFilter,
   IconChevron,
@@ -22,6 +23,7 @@ const stateLabel: Record<HomeState, string> = {
 
 function selectedSources(checked: Record<PlatformId, boolean>): string[] {
   const sources: string[] = []
+  if (checked.xhs) sources.push('xiaohongshu')
   if (checked.zhihu) sources.push('experience')
   if (checked.propertyguru) sources.push('propertyguru')
   return sources
@@ -56,33 +58,61 @@ function renderReply(text: string): ReactNode[] {
   return nodes
 }
 
-function sourceLinks(alerts: unknown): ChatSource[] {
-  if (!Array.isArray(alerts)) return []
-  const seen = new Set<string>()
-  const links: ChatSource[] = []
-  for (const alert of alerts) {
-    const sources = alert && typeof alert === 'object' ? (alert as { sources?: unknown }).sources : undefined
-    if (!Array.isArray(sources)) continue
-    for (const source of sources) {
-      if (!source || typeof source !== 'object') continue
-      const item = source as ChatSource
-      const url = item.url || ''
-      if (!/^https?:\/\//.test(url) || seen.has(url)) continue
-      seen.add(url)
-      links.push(item)
-    }
-  }
-  return links
+type Alert = { message: string; sources: ChatSource[] }
+type SearchReply = { reply: string; alerts: Alert[]; summary?: Advice; batch_id?: string }
+const LISTINGS_PER_PAGE = 10
+
+function Results({ result, experience }: { result: SearchReply; experience: boolean }) {
+  const [visibleCount, setVisibleCount] = useState(LISTINGS_PER_PAGE)
+  const housing = result.alerts.filter(a => a.sources.some(s => s.type === 'listing_search'))
+  const listings = result.alerts.filter(a => a.sources.some(s => s.type === 'listing'))
+  const advice = result.alerts.filter(a => a.sources.some(s => s.type === 'experience'))
+  const other = result.alerts.filter(a => !housing.includes(a) && !listings.includes(a) && !advice.includes(a) && !isXiaohongshuAlert(a))
+  const links = (sources: ChatSource[]) => sources.filter(s => /^https?:\/\//i.test(s.url || '')).map(s => (
+    <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title || s.url}</a>
+  ))
+  const fallback = !result.summary && result.alerts.length === 0 ? result.reply : ''
+  return (
+    <div className="search-feedback" aria-live="polite">
+      {result.summary && <article className="ai-summary rental-advice" aria-label="LifeLens 租房建议">
+        <h2>{result.summary.status === 'extracts' ? '本次资料摘录' : 'LifeLens 租房建议'}</h2>
+        <AdviceBody advice={result.summary} />
+      </article>}
+      {result.batch_id && result.summary && <RentalFollowUp key={result.batch_id} batchId={result.batch_id} initial={result.summary} />}
+      {housing.map(a => <section key={a.message} className="ai-summary">
+        <h2>PropertyGuru 房源</h2>
+        <p>{a.message.replace(/^PropertyGuru · /, '')}</p>
+        <ul>{listings.slice(0, visibleCount).map(item => <li key={item.sources[0]?.url}>
+          {links(item.sources)}<small>{item.message}</small>
+        </li>)}</ul>
+        {visibleCount < listings.length && <button type="button" className="more-link"
+          onClick={() => setVisibleCount(count => count + LISTINGS_PER_PAGE)}>
+          查看更多房源（已显示 {visibleCount} / {listings.length}）
+        </button>}
+        <div className="ai-links">{links(a.sources)}</div>
+      </section>)}
+      {experience && (advice.length > 0 || housing.length > 0) && <section className="ai-summary">
+        <h2>知乎租房经验</h2>
+        {advice.length ? advice.map(a => <div className="ai-links" key={a.sources[0]?.url}>{links(a.sources)}{a.message && <small>{a.message}</small>}</div>)
+          : <p>本次没有返回可展示的经验链接。</p>}
+      </section>}
+      <XiaohongshuNotes alerts={result.alerts} />
+      {(other.length > 0 || fallback) && <section className="ai-summary">
+        <h2>分析与提醒</h2>
+        {other.map((a, i) => <div key={i}><p>{renderReply(a.message)}</p><div className="ai-links">{links(a.sources)}</div></div>)}
+        {fallback && <p>{renderReply(fallback)}</p>}
+      </section>}
+    </div>
+  )
 }
 
 // Page 3 SearchHome 三态：待输入 / 已输入待识别 / 已识别
 export function SearchHome({ initial = 'empty' }: { initial?: HomeState }) {
   const [state, setState] = useState<HomeState>(initial)
   const [query, setQuery] = useState(initial === 'empty' ? '' : SAMPLE_QUERY)
-  const [summary, setSummary] = useState('')
-  const [links, setLinks] = useState<ChatSource[]>([])
+  const [result, setResult] = useState<SearchReply | null>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
   const [pending, setPending] = useState(false)
-  const [filterOpen, setFilterOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const [checked, setChecked] = useState<Record<PlatformId, boolean>>(
     Object.fromEntries(PLATFORMS.map((p) => [p.id, p.checked])) as Record<PlatformId, boolean>,
@@ -91,18 +121,24 @@ export function SearchHome({ initial = 'empty' }: { initial?: HomeState }) {
   const recognized = state === 'recognized'
   const canAnalyze = query.trim().length > 0
 
-  const toggle = (id: PlatformId) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))
+  const toggle = (id: PlatformId) => {
+    setChecked(prev => ({ ...prev, [id]: !prev[id] }))
+    setState(query.trim() ? 'typed' : 'empty')
+    setResult(null)
+    setNotice('')
+  }
 
   const handleInput = (value: string) => {
     setQuery(value)
     setNotice('')
-    if (!value.trim()) setState('empty')
-    else if (state !== 'recognized') setState('typed')
+    setResult(null)
+    setState(value.trim() ? 'typed' : 'empty')
   }
 
   const handleAction = async () => {
     const content = query.trim()
     if (!content || pending) return
+    setResult(null)
     setPending(true)
     setNotice('')
     try {
@@ -111,6 +147,7 @@ export function SearchHome({ initial = 'empty' }: { initial?: HomeState }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: [{ role: 'user', content }],
+          summarize: true,
           sources: selectedSources(checked),
         }),
       })
@@ -118,14 +155,16 @@ export function SearchHome({ initial = 'empty' }: { initial?: HomeState }) {
         detail?: unknown
         reply?: unknown
         alerts?: unknown
+        summary?: Advice
+        batch_id?: string
       }
       if (!response.ok) {
         const detail = typeof body.detail === 'string' ? body.detail : '识别失败，请重试'
         setNotice(detail)
         return
       }
-      setSummary(typeof body.reply === 'string' ? body.reply : '')
-      setLinks(sourceLinks(body.alerts))
+      setResult({ reply: typeof body.reply === 'string' ? body.reply : '',
+        alerts: Array.isArray(body.alerts) ? body.alerts : [], summary: body.summary, batch_id: body.batch_id })
       setState('recognized')
     } catch {
       setNotice('识别失败，请重试')
@@ -134,7 +173,6 @@ export function SearchHome({ initial = 'empty' }: { initial?: HomeState }) {
     }
   }
 
-  if (filterOpen) return <FilterConditions onBack={() => setFilterOpen(false)} />
 
   return (
     <div className="home-page">
@@ -157,46 +195,36 @@ export function SearchHome({ initial = 'empty' }: { initial?: HomeState }) {
             <div className={`composer ${recognized ? 'recognized' : ''}`}>
               <textarea
                 className="query-textarea"
+                ref={input}
+                readOnly={pending}
                 value={query}
                 onChange={(e) => handleInput(e.target.value)}
-                placeholder="你正在寻找什么？"
+                placeholder="例如：帮我找 NTU 附近、月租不超过 1200 新币的单间"
                 aria-label="描述你的租房需求"
                 rows={2}
               />
-              {(summary || links.length > 0) && (
-                <div className="ai-summary">
-                  <span className="ai-summary-label">AI 提炼的需求</span>
-                  {links.length > 0 && (
-                    <div className="ai-links">
-                      {links.map((link) => (
-                        <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
-                          {link.title || link.url}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                  {summary && <p>{renderReply(summary)}</p>}
-                </div>
-              )}
               <div className="composer-actions">
                 {recognized && (
-                  <button className="filter-btn" onClick={() => setFilterOpen(true)}>
+                  <button className="filter-btn" disabled={pending} onClick={() => { input.current?.focus(); input.current?.select() }}>
                     <IconFilter size={18} color={COLORS.muted} />
-                    <span>筛选条件</span>
+                    <span>修改需求</span>
                   </button>
                 )}
                 <button
                   className={`cta ${state === 'empty' || pending ? 'neutral' : 'primary'}`}
                   onClick={handleAction}
-                  disabled={pending || !canAnalyze}
+                  disabled={pending || !canAnalyze || !(checked.zhihu || checked.propertyguru || checked.xhs)}
                 >
-                  <span>{pending ? '识别中' : '开始识别'}</span>
+                  <span>{pending ? '检索中…' : '开始检索'}</span>
                   <IconChevron size={15} color={state === 'empty' || pending ? COLORS.body : '#FFFFFF'} />
                 </button>
               </div>
+              {!(checked.zhihu || checked.propertyguru || checked.xhs) && <p className="composer-notice">请勾选至少一个检索来源。</p>}
               {notice && <p className="composer-notice">{notice}</p>}
             </div>
           </section>
+
+          {result && <Results result={result} experience={checked.zhihu} />}
 
           <section className="sources-block">
             <h2 className="section-title">检索来源</h2>
@@ -206,11 +234,12 @@ export function SearchHome({ initial = 'empty' }: { initial?: HomeState }) {
                   <span className="source-mark"><PlatformMark platform={p.id} size={32} /></span>
                   <div className="source-copy">
                     <strong>{p.name}</strong>
-                    <span>{p.purpose}</span>
+                    <span>{p.purpose}{(p.id === 'maps') && ' · 尚未接入'}</span>
                   </div>
                   <div className="source-actions">
                     <button
                       className={`checkbox ${checked[p.id] ? 'on' : ''}`}
+                      disabled={pending || p.id === 'maps'}
                       onClick={() => toggle(p.id)}
                       aria-label={`切换 ${p.name}`}
                       aria-pressed={checked[p.id]}
