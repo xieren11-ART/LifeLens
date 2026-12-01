@@ -1,3 +1,113 @@
+// Frame 10 · 三个底部 tab 主界面的演示数据
+// 这些数字与文案目前为示例；接入后端后由接口提供，前端只按字段展示。
+export interface CountCard {
+  id: string
+  label: string
+  count: number
+  icon: 'home' | 'book' | 'bell' | 'people' | 'box' | 'clipboard'
+}
+
+export const FAVORITE_COUNTS: CountCard[] = [
+  { id: 'listing', label: '候选房源', count: 3, icon: 'home' },
+  { id: 'knowledge', label: '知识与经验', count: 12, icon: 'book' },
+  { id: 'alert', label: '助手提醒', count: 5, icon: 'bell' },
+  { id: 'roommate', label: '潜在室友', count: 2, icon: 'people' },
+  { id: 'idle', label: '闲置物品', count: 4, icon: 'box' },
+  { id: 'viewing', label: '看房互助', count: 1, icon: 'clipboard' },
+]
+
+export interface FavoriteListing {
+  id: string
+  price: string
+  location: string
+  pending: string
+  viewing: string
+  action: string
+}
+
+export const FAVORITE_LISTING: FavoriteListing = {
+  id: 'fav-1',
+  price: 'S$950 / 月',
+  location: 'Clementi',
+  pending: '5项待确认信息',
+  viewing: '未安排看房',
+  action: '继续核实',
+}
+
+export interface RoommateCard {
+  id: string
+  name: string
+  match: string
+  profile: string
+  tags: string[]
+}
+
+export const ROOMMATE_CANDIDATE: RoommateCard = {
+  id: 'roommate-1',
+  name: 'Alice',
+  match: '3项偏好相同',
+  profile: 'NUS · 硕士 · 示例用户',
+  tags: ['预算相近', '作息规律', '喜欢做饭'],
+}
+
+export interface IdleItem {
+  id: string
+  name: string
+  price: string
+  kind: 'desk' | 'cooker'
+}
+
+export const IDLE_ITEMS: IdleItem[] = [
+  { id: 'idle-1', name: '学习桌', price: 'S$25 · 可置换', kind: 'desk' },
+  { id: 'idle-2', name: '电饭煲', price: '免费转让', kind: 'cooker' },
+]
+
+export interface ProfilePlan {
+  greeting: string
+  profile: string
+  daysLeft: number
+  current: number
+  total: number
+  nextStep: string
+  // 计划卡右上角的进度状态提示（如「进度良好!」），由后端按当前进度传入
+  statusLabel: string
+}
+
+export const PROFILE_PLAN: ProfilePlan = {
+  greeting: '我的留学档案',
+  profile: 'Singapore · NUS · 硕士',
+  daysLeft: 40,
+  current: 2,
+  total: 6,
+  nextStep: '核实候选房源及费用',
+  statusLabel: '进度良好!',
+}
+
+export interface ProfileRow {
+  id: string
+  label: string
+  kind: 'school' | 'budget' | 'preference' | 'assistant' | 'privacy' | 'data' | 'help'
+}
+
+export const PROFILE_ARCHIVE: ProfileRow[] = [
+  { id: 'p1', label: '留学与学校信息', kind: 'school' },
+  { id: 'p2', label: '租房预算与需求', kind: 'budget' },
+  { id: 'p3', label: '生活及合租偏好', kind: 'preference' },
+]
+
+export const PROFILE_ACTIVITIES: { id: string; label: string }[] = [
+  { id: 'a1', label: '我的发布' },
+  { id: 'a2', label: '我的互助' },
+  { id: 'a3', label: '我的消息' },
+]
+
+export const PROFILE_SETTINGS: ProfileRow[] = [
+  { id: 's1', label: '助手设置', kind: 'assistant' },
+  { id: 's2', label: '授权与隐私', kind: 'privacy' },
+  { id: 's3', label: '数据管理', kind: 'data' },
+  { id: 's4', label: '帮助与反馈', kind: 'help' },
+]
+
 // 设计 token 与演示数据，全部来自 LifeLens Page 3 设计稿（code.js）
 // 组件与交接页面仅作参考，这里只保留五个目标界面需要的数据。
 
@@ -127,6 +237,104 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
   { id: 'chat', title: '沟通分析', subtitle: '识别决策压力', icon: 'chat' },
   { id: 'contract', title: '合同鉴别', subtitle: '理解重要条款', icon: 'file' },
   { id: 'viewing', title: '看房辅助', subtitle: '生成检查清单', icon: 'checklist' },
+]
+
+// 用户在沟通分析中选择的本地截图：object URL 仅用于预览，不来自后端。
+// 数组顺序即用户在上传页排好的顺序，结果页据此上下连续展示。
+export interface ScreenshotImage {
+  id: string
+  name: string
+  url: string
+}
+
+// 沟通分析：由用户主动上传聊天截图触发（不再是助手在 WhatsApp 中主动提醒）。
+// 上传 / 分析阶段的文案由后端提供；分析结果沿用 WHATSAPP_REMINDER_COPY 与 WHATSAPP_INSIGHTS。
+export interface ChatAnalysisCopy {
+  uploadTitle: string
+  uploadSub: string
+  dropzoneTitle: string
+  dropzoneHint: string
+  analyzingTitle: string
+  analyzingSub: string
+}
+
+export const CHAT_ANALYSIS_COPY: ChatAnalysisCopy = {
+  uploadTitle: '上传聊天截图',
+  uploadSub: '支持 PNG / JPG，分析后查看值得确认的信息。',
+  dropzoneTitle: '选择聊天截图',
+  dropzoneHint: 'PNG / JPG',
+  analyzingTitle: '正在分析聊天记录',
+  analyzingSub: '正在识别对话中的信息与待确认事项。',
+}
+
+// Frame 9 · 合同鉴别：待确认条款数据。
+// 全部字段均为后端分析结果（风险等级、原文页码、解释、官方资料、协商话术），前端只按字段展示。
+export interface ContractClause {
+  id: string
+  title: string
+  risk: 'high' | 'medium' | 'low'
+  riskLabel: string
+  status: string
+  summary: string
+  originalTitle: string
+  originalQuote: string
+  hasOriginal: boolean
+  why: string
+  officialTitle: string
+  officialSource: string
+  officialUrl: string
+  negotiate: string
+}
+
+export const CONTRACT_CLAUSES: ContractClause[] = [
+  {
+    id: 'deposit',
+    title: '押金退还条件',
+    risk: 'high',
+    riskLabel: '高风险',
+    status: '待确认',
+    summary: '确认退还时间和扣款条件。',
+    originalTitle: '合同原文',
+    originalQuote: '页码待核对',
+    hasOriginal: false,
+    why: '核对押金何时退还、哪些情形可以扣款，以及扣款时会提供什么记录。',
+    officialTitle: '住宅租赁协议模板',
+    officialSource: '新加坡房地产代理理事会（CEA）',
+    officialUrl: 'https://www.cea.gov.sg/',
+    negotiate: 'Could you confirm when the deposit will be returned and what deductions may apply?',
+  },
+  {
+    id: 'early-exit',
+    title: '提前解约责任',
+    risk: 'low',
+    riskLabel: '低风险',
+    status: '待确认',
+    summary: '确认通知期限及相关费用。',
+    originalTitle: '合同原文',
+    originalQuote: '页码待核对',
+    hasOriginal: false,
+    why: '核对提前结束租约时的通知期限、可能产生的费用，以及合同列明的例外情况。',
+    officialTitle: '住宅租赁协议模板',
+    officialSource: '新加坡房地产代理理事会（CEA）',
+    officialUrl: 'https://www.cea.gov.sg/',
+    negotiate: 'Could you clarify the notice period, any charges for ending the tenancy early, and any exceptions?',
+  },
+  {
+    id: 'repair',
+    title: '维修费用上限',
+    risk: 'medium',
+    riskLabel: '中风险',
+    status: '待确认',
+    summary: '确认租客承担的单次维修上限。',
+    originalTitle: '合同原文',
+    originalQuote: '第 4 页',
+    hasOriginal: true,
+    why: '维修责任的金额上限尚不明确。可以进一步确认每次维修由租客承担的最高金额，以及超出部分由谁承担。',
+    officialTitle: '住宅租赁协议模板',
+    officialSource: '新加坡房地产代理理事会（CEA）',
+    officialUrl: 'https://www.cea.gov.sg/',
+    negotiate: 'Could you confirm the maximum amount I would pay per repair and how any remaining costs would be handled?',
+  },
 ]
 
 export interface RecentAlert {
