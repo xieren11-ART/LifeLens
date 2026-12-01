@@ -6,12 +6,23 @@ import { SourceDetail } from './components/SourceDetail'
 import { Assistant } from './components/Assistant'
 import { WhatsAppScene } from './components/WhatsAppScene'
 import { FilterConditions } from './components/FilterConditions'
+import { LifeHub } from './components/LifeHub'
+import { Favorites } from './components/Favorites'
+import { Profile } from './components/Profile'
+import { InteractiveApp } from './components/InteractiveApp'
+import { ContractReview } from './components/ContractReview'
+import { ChatAnalysis } from './components/ChatAnalysis'
 
 export default function App() {
   const [selectedId, setSelectedId] = useState('pg-1')
 
-  if (new URLSearchParams(window.location.search).get('view') === 'search') {
+  const view = new URLSearchParams(window.location.search).get('view')
+  if (view === 'search') {
     return <main className="live-search"><SearchHome /></main>
+  }
+  // 完整可交互 App：一个手机，点底部 tab 在五个主界面之间跳转
+  if (view === 'app') {
+    return <main className="live-app"><InteractiveApp /></main>
   }
 
   return (
@@ -20,9 +31,10 @@ export default function App() {
         <div className="app-title">
           <span className="app-brand">LifeLens</span>
           <h1>手机界面预览</h1>
+          <a href="?view=app">打开完整 App（底部 tab 可跳转）</a>
           <a href="?view=search">打开房源搜索</a>
         </div>
-        <p>React + TypeScript · 依据 Page 3 设计稿还原，共 11 个界面。点击页面内的按钮可以切换状态与来源。WhatsApp 场景仅演示助手在聊天中的表现，不属于产品本身。</p>
+        <p>React + TypeScript · 依据 Page 3、Frame 8/9/10 设计稿还原。顶部「打开完整 App」是一个可操作的手机：点底部 tab 在搜索 / 互助 / 助手 / 收藏 / 我的五个主界面间跳转；助手页点「合同鉴别」可进入 Frame 9 子界面，点「沟通分析」可上传聊天截图，分析后从 WhatsApp 场景 · 轻提醒开始展示结果。下方 01–16 为设计稿对照画板；08–11 的 WhatsApp 画板用于对照分析结果的四个展示深度，不再表示助手主动提醒。</p>
       </header>
 
       <main className="gallery">
@@ -50,24 +62,44 @@ export default function App() {
           <Assistant />
         </PhoneFrame>
 
-        <PhoneFrame title="07 · WhatsApp 场景 · 助手静息" nav={null}>
+        <PhoneFrame title="07 · Frame 9 · 合同鉴别（助手子界面，可走完整流程）" nav={null}>
+          <ContractReview />
+        </PhoneFrame>
+
+        <PhoneFrame title="08 · WhatsApp 场景 · 助手静息" nav={null}>
           <WhatsAppScene initial="rest" />
         </PhoneFrame>
 
-        <PhoneFrame title="08 · WhatsApp 场景 · 轻提醒" nav={null}>
+        <PhoneFrame title="09 · WhatsApp 场景 · 轻提醒" nav={null}>
           <WhatsAppScene initial="light" />
         </PhoneFrame>
 
-        <PhoneFrame title="09 · WhatsApp 场景 · 次具体信息提醒" nav={null}>
+        <PhoneFrame title="10 · WhatsApp 场景 · 次具体信息提醒" nav={null}>
           <WhatsAppScene initial="medium" />
         </PhoneFrame>
 
-        <PhoneFrame title="10 · WhatsApp 场景 · 具体信息提醒" nav={null}>
+        <PhoneFrame title="11 · WhatsApp 场景 · 具体信息提醒" nav={null}>
           <WhatsAppScene initial="detailed" />
         </PhoneFrame>
 
-        <PhoneFrame title="11 · 筛选条件（可键入数值 / 切换 Must·Prefer·Any）">
+        <PhoneFrame title="12 · 筛选条件（可键入数值 / 切换 Must·Prefer·Any）">
           <FilterConditions />
+        </PhoneFrame>
+
+        <PhoneFrame title="13 · 生活互助（底部 tab · 互助）" nav="people">
+          <LifeHub />
+        </PhoneFrame>
+
+        <PhoneFrame title="14 · 我的收藏（底部 tab · 收藏）" nav="bookmark">
+          <Favorites />
+        </PhoneFrame>
+
+        <PhoneFrame title="15 · 我的（底部 tab · 我的）" nav="profile">
+          <Profile />
+        </PhoneFrame>
+
+        <PhoneFrame title="16 · 沟通分析（助手子界面 · 上传截图 → WhatsApp 轻提醒结果）" nav={null}>
+          <ChatAnalysis />
         </PhoneFrame>
       </main>
     </div>

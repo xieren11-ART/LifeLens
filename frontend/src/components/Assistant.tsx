@@ -18,7 +18,15 @@ const TOOL_ICONS = {
 }
 
 // Frame 8 · LifeLens 助手（产品内页面）
-export function Assistant() {
+// onOpenContract：点击「合同鉴别」工具卡进入 Frame 9 子界面
+// onOpenChatAnalysis：点击「沟通分析」工具卡进入上传聊天截图 → 分析结果的子界面
+export function Assistant({
+  onOpenContract,
+  onOpenChatAnalysis,
+}: {
+  onOpenContract?: () => void
+  onOpenChatAnalysis?: () => void
+}) {
   const [enabled, setEnabled] = useState(true)
   const [notice, setNotice] = useState('')
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -60,7 +68,19 @@ export function Assistant() {
           {ASSISTANT_TOOLS.map((tool) => {
             const Icon = TOOL_ICONS[tool.icon]
             return (
-              <button className="tool-card" key={tool.id} onClick={() => setNotice(`${tool.title}：演示版，B3 再展开`)}>
+              <button
+                className="tool-card"
+                key={tool.id}
+                onClick={() => {
+                  if (tool.id === 'contract' && onOpenContract) {
+                    onOpenContract()
+                  } else if (tool.id === 'chat' && onOpenChatAnalysis) {
+                    onOpenChatAnalysis()
+                  } else {
+                    setNotice(`${tool.title}：演示版，B3 再展开`)
+                  }
+                }}
+              >
                 <span className="tool-icon"><Icon size={24} color={COLORS.blue} /></span>
                 <strong>{tool.title}</strong>
                 <span>{tool.subtitle}</span>

@@ -83,6 +83,22 @@ export const IconHome = wrap('<path d="m3 10.5 9-7 9 7M5.5 12.5V20h13v-7.5M9.5 2
 export const IconChatBubble = wrap('<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3-.6L4 20l1.6-5A7.5 7.5 0 1 1 20 11.5Z"/>')
 export const IconClipboardCheck = wrap('<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M8.5 12l2 2 4-4"/>')
 
+// Frame 10 · 生活互助 / 收藏 / 我的
+export const IconBell = wrap('<path d="M18 16.5H6l1.2-2.1V10a4.8 4.8 0 0 1 9.6 0v4.4L18 16.5ZM10 19a2 2 0 0 0 4 0"/>')
+export const IconPin = wrap('<path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>')
+export const IconChevronDown = wrap('<path d="m6 9.5 6 6 6-6"/>')
+export const IconSwap = wrap('<path d="M4 8h13l-2.6-2.6M20 16H7l2.6 2.6"/><path d="M17 8 14.4 5.4M7 16l2.6 2.6"/>')
+export const IconBook = wrap('<path d="M12 6.2c-2-1.5-4.6-1.8-7.5-1.2v13c2.9-.6 5.5-.3 7.5 1.2 2-1.5 4.6-1.8 7.5-1.2v-13c-2.9-.6-5.5-.3-7.5 1.2Zm0 0v13"/>')
+export const IconBox = wrap('<path d="m12 3 8 4.3v9.4L12 21l-8-4.3V7.3L12 3Z"/><path d="m4 7.3 8 4.3 8-4.3M12 11.6V21"/>')
+export const IconPencil = wrap('<path d="m4 20 4.3-.9L19 8.4a2 2 0 0 0-2.8-2.8L5.5 16.3 4 20Z"/><path d="m15.6 6.4 2.8 2.8"/>')
+export const IconGraduation = wrap('<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5 2.5 9Z"/><path d="M6.5 11v4.5c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8V11M21.5 9v6"/>')
+export const IconWallet = wrap('<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M16 14.5h2"/>')
+export const IconDoc = wrap('<path d="M6 3.5h8l4 4v13H6v-17Z"/><path d="M14 3.5v4h4M9 12h6M9 16h5"/>')
+export const IconHandshake = wrap('<path d="m3 11 3.2-3.2 3 1.3 2.8-1.8 2.8 1.8 3-1.3L21 11M7.5 9.3 6 12.6l3 1.4 2.8-1.4M16.5 9.3 18 12.6l-3 1.4-2.8-1.4M3 11l3.2 5.5L12 20l5.8-3.5L21 11"/>')
+export const IconShield = wrap('<path d="M12 3 4.5 6v5.5c0 4.4 3 7.6 7.5 9 4.5-1.4 7.5-4.6 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/>')
+export const IconDatabase = wrap('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v5.5c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8V6M4.5 11.5V17c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8v-5.5"/>')
+export const IconHelp = wrap('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 17h.01"/>')
+
 // WhatsApp 模拟场景（非产品界面）
 export const IconVideo = wrap('<rect x="3" y="6.5" width="12" height="11" rx="2.5"/><path d="m15 10.5 5-3v9l-5-3Z"/>')
 export const IconSend = wrap('<path d="m3.5 11.5 17-7-7 17-2.5-7.5-7.5-2.5Z"/>')

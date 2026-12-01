@@ -9,12 +9,12 @@ import {
   IconChevronLeft,
 } from './Icons'
 
-type NavId = 'search' | 'scan' | 'people' | 'bookmark' | 'profile'
+export type NavId = 'search' | 'scan' | 'people' | 'bookmark' | 'profile'
 
 const NAV_ITEMS: { id: NavId; label: string; Icon: typeof IconSearch }[] = [
   { id: 'search', label: '搜索', Icon: IconSearch },
-  { id: 'scan', label: '识别', Icon: IconScan },
   { id: 'people', label: '互助', Icon: IconPeople },
+  { id: 'scan', label: '助手', Icon: IconScan },
   { id: 'bookmark', label: '收藏', Icon: IconBookmark },
   { id: 'profile', label: '我的', Icon: IconProfile },
 ]
@@ -24,10 +24,12 @@ export function PhoneFrame({
   children,
   nav = 'search',
   title,
+  onNavigate,
 }: {
   children: ReactNode
   nav?: NavId | null
   title: string
+  onNavigate?: (id: NavId) => void
 }) {
   return (
     <div className="phone-shell">
@@ -43,7 +45,7 @@ export function PhoneFrame({
           </span>
         </div>
         <div className="phone-body">{children}</div>
-        {nav && <BottomNav active={nav} />}
+        {nav && <BottomNav active={nav} onNavigate={onNavigate} />}
         <div className="home-indicator" />
       </div>
       <div className="phone-caption">{title}</div>
@@ -51,16 +53,22 @@ export function PhoneFrame({
   )
 }
 
-export function BottomNav({ active }: { active: NavId }) {
+export function BottomNav({ active, onNavigate }: { active: NavId; onNavigate?: (id: NavId) => void }) {
   return (
     <nav className="bottom-nav" aria-label="底部导航">
       <div className="nav-rule" />
       <div className="nav-row">
         {NAV_ITEMS.map(({ id, label, Icon }) => (
-          <div className={`nav-item ${id === active ? 'active' : ''}`} key={id}>
+          <button
+            type="button"
+            className={`nav-item ${id === active ? 'active' : ''}`}
+            key={id}
+            onClick={() => onNavigate?.(id)}
+            aria-current={id === active ? 'page' : undefined}
+          >
             <Icon size={24} color={id === active ? COLORS.blue : COLORS.quiet} />
             <span>{label}</span>
-          </div>
+          </button>
         ))}
       </div>
     </nav>
