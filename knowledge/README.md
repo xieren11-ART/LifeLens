@@ -7,6 +7,9 @@
 | `__init__.py` | 导出上面前三个函数，`from knowledge import search_records` 即可用 |
 | `__main__.py` | 命令行：`python -m knowledge "文字"` |
 | `tests/test_search.py` | 原词 / 同义 / 无关三类问法、排序、校验、命令行复现 |
+| `test-table.md` | 13 条输入 → 期待记录 → 实际命中 → 该不该提醒 → 绝不能说。E 验收直接用 |
+| `contract-clauses.md` | 合同鉴别：6 类条款核对表（核什么 / 红旗 / 依据记录 / 官方锚点 / 追问话术），对齐 B 的 `ContractClause` |
+| `zhihu-search.md` | 知乎搜索接入说明：命令、HTTP 契约、真实成功/失败返回、字段、红线、团队实际在用的能力 |
 
 ## 给 C：三步接上
 
@@ -17,7 +20,7 @@
 
 接口和原来一致，只有两点不同：`load_records()` 返回 list（原先是 tuple），并且每次调用重读文件，改完 `records.json` 不用重启。
 
-2026-11-28 已用 C 分支 9cbeb11 的 `backend/` 加这份 `knowledge/` 验证：19 个测试通过，`/api/analyze` 返回的 `sources` 是 CEA 证据页和名册页。
+2026-11-28 已用 C 分支 9cbeb11 的 `backend/` 加这份 `knowledge/` 验证：19 个测试通过，`/api/analyze` 返回的 `sources` 是 CEA 证据页和名册页。2026-11-30 起 C 的分支已直接使用本目录（删除了 `backend/knowledge.py`，规则模式走 `search_records`）。
 
 ## 命令行
 

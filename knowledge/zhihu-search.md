@@ -102,3 +102,14 @@ if resp.status_code != 200 or body.get("Code") != 0:
 3. 失败或额度耗尽时提示「知乎经验暂不可用」，**不能伪装成空列表，也不能影响官方记录的提醒**。
 4. 做缓存（同一 query 当天复用）和去重；额度按账号按日计。
 5. 结果里机构号、营销号占多数，见 `AuthorityLevel` 一行。
+
+## 团队实际在用的能力（2026-12-02 盘点，给 A 写计划书）
+
+| 能力 | 接口 | 谁接入 | D 实调 | 在作品中的作用 |
+| --- | --- | --- | --- | --- |
+| 知乎搜索 | `GET /api/v1/content/zhihu_search` | C（`backend/zhihu_search.py`）、A | ✅ 3 次 | 房源文字 → 找网友经验，标 experience 附在提醒卡 |
+| 全网搜索 | `GET /api/v1/content/global_search` | C（同文件 `search_global`） | 未实调 | 知乎以外的公开来源 |
+| 知乎直答（作为模型） | `POST https://developer.zhihu.com/v1/chat/completions` | A（`backend/model_client.py`） | 未实调 | 意图识别与追问回答的模型层 |
+| 知识库检索 | `GET /api/v1/knowledge/search` | A（`backend/zhihu_knowledge.py`） | 未实调 | 搜索页勾选「知乎」时同时查团队知识库；需在 zhida.zhihu.com/repositories/square 初始化 |
+
+D 只对「知乎搜索」做过端到端实调并留有成功/失败样本；其余三项以 A、C 分支代码为准，计划书里如需写"已实调"，请对应负责人补一次调用记录。
