@@ -1,0 +1,31 @@
+.area-map-section { margin: 15px 0; }
+.area-map-card { padding: 13px; border: 1px solid var(--border); border-radius: 17px; background: white; color: var(--ink); }
+.area-map-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.area-map-heading h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+.area-map-card select { max-width: 100%; font: inherit; color: var(--body); border: 1px solid var(--border); background: var(--surface); border-radius: 9px; padding: 6px; }
+.area-map-heading select { flex: 1; min-width: 115px; max-width: 220px; font-size: 13px; }
+.area-map-filters { display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0; }
+.area-map-filters button { background: var(--canvas); border: 1px solid transparent; border-radius: 16px; color: var(--body); font-size: 12px; padding: 5px 9px; }
+.area-map-filters button[aria-pressed="true"] { background: var(--tint); border-color: #b2c9f2; color: var(--blue); font-weight: 600; }
+.area-map-frame { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; }
+.area-map-surface { width: 100%; height: clamp(265px, 38dvh, 395px); background: #edf1f2; font: inherit; }
+.area-map-surface .leaflet-control-attribution { font: 10px/1.5 system-ui, sans-serif; }
+.area-map-surface .leaflet-control-attribution img { vertical-align: middle; }
+.area-map-pin { display: grid; place-items: center; font-size: 16px; border-radius: 50%; background: #fff; border: 1px solid #b8c4c9; box-shadow: 0 1px 4px #273d4b38; }
+.area-map-pin.is-center { background: #f1f6ff; border-color: #476b9e; }
+.area-map-pin.is-selected { outline: 2px solid var(--blue); outline-offset: 1px; }
+.area-map-label.leaflet-tooltip { color: #172332; background: #fffc; opacity: 1 !important; border: 0; border-radius: 4px; padding: 1px 3px; box-shadow: none; max-width: 130px; overflow: hidden; text-overflow: ellipsis; font: 600 11px/1.4 system-ui, sans-serif; }
+.area-map-label::before { display: none; }
+.area-map-expand { position: absolute; z-index: 900; top: 9px; right: 9px; background: white; color: #23374d; border-radius: 50%; border: 1px solid #bdc8cf; width: 37px; height: 37px; font-size: 23px; line-height: 1; box-shadow: 0 1px 5px #26384a22; }
+.area-map-detail { padding-top: 10px; font-size: 13px; }
+.area-map-detail label { display: flex; align-items: center; gap: 7px; color: var(--muted); }
+.area-map-detail select { flex: 1; min-width: 0; }
+.area-map-detail p, .area-map-prompt { margin: 7px 0; font-size: 12px; color: var(--muted); }
+.area-map-detail a, .area-map-credit a { color: var(--blue); }
+.area-map-credit { display: block; margin-top: 7px; font-size: 10px; color: var(--muted); }
+.area-map-offline { position: absolute; z-index: 800; inset: auto 4px 20px 45px; padding: 4px; background: #fffffff0; font-size: 11px; border-radius: 5px; }
+.area-map-offline button { color: var(--blue); border: none; background: none; padding: 2px; }
+.area-map-dialog { margin: auto; padding: 0; width: min(1050px, 96vw); max-width: 100vw; max-height: 96dvh; border: none; border-radius: 16px; background: white; overflow: auto; }
+.area-map-dialog::backdrop { background: #13203490; }
+.area-map-dialog .area-map-surface { height: clamp(210px, 65dvh, 710px); }
+@media (max-width: 480px) { .area-map-dialog { width: calc(100vw - 12px); } }
