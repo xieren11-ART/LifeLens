@@ -1,0 +1,79 @@
+[
+  {
+    "id": "sg-cea-rental-scams",
+    "title": "Rental scams",
+    "url": "https://www.cea.gov.sg/consumers/rental-scams/",
+    "type": "official",
+    "region": "SG",
+    "topic": "看房前被要求付款时如何核实",
+    "supports": "对方自称持牌中介时，可以用他广告上或联系用的电话号码在 CEA 公共名册搜索；搜不到中介个人页面，说明该号码没在 CEA 登记。",
+    "deposit_supports": "看房或租房本身不需要先付款，可先和持牌中介实地看房确认房源存在。对先交订金只能提示值得先核实。",
+    "applies_when": "对方自称中介",
+    "does_not_apply_when": "房东自己出租",
+    "page_updated": "2026-06-25",
+    "verified_on": "2026-11-26",
+    "next_step": {
+      "title": "CEA Public Register（名册搜索，不是本条证据页）",
+      "url": "https://eservices.cea.gov.sg/aceas/public-register/",
+      "type": "official"
+    },
+    "keywords": ["订金", "中介", "预付", "付款"]
+  },
+  {
+    "id": "sg-iras-lease-stamp-duty",
+    "title": "Learning the basics for properties (stamp duty)",
+    "url": "https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/learning-the-basics-for-properties",
+    "type": "official",
+    "region": "SG",
+    "topic": "签了租约要不要缴印花税、多久内缴",
+    "supports": "租房时签署的租约属于应缴印花税的文件。在新加坡签署的，签署后 14 天内盖章不罚款；在海外签署的，收到新加坡后 30 天内。逾期可被处以最高 4 倍税款的罚款。",
+    "applies_when": "用户拿到租约或准备签约（组屋、私宅、单间都适用）",
+    "does_not_apply_when": "还没签任何文件；问的是买房印花税",
+    "page_updated": "未标注",
+    "verified_on": "2026-11-28",
+    "next_step": {
+      "title": "IRAS：租赁印花税税率与计算（租期 4 年以内为总租金的 0.4%）",
+      "url": "https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property",
+      "type": "official"
+    },
+    "keywords": ["印花税", "盖章", "租约"]
+  },
+  {
+    "id": "sg-hdb-rental-regulations",
+    "title": "Regulations for Renting a Flat or a Bedroom from Open Market",
+    "url": "https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/regulations",
+    "type": "official",
+    "region": "SG",
+    "topic": "租组屋的硬规定：最短租期、人数上限、哪些房间能租、外籍配额",
+    "supports": "租组屋整套或房间，最短租期 6 个月。4 房式及以上整套最多 8 名租客、最多出租 2 间卧室、总居住人数上限 8。只有 HDB 原始建造的卧室可以出租，隔断房、客厅等其他部分不能当租客卧室。非马来西亚外籍人士租整套组屋受配额限制（邻里 8%、楼栋 11%），租房间不受此限制。",
+    "applies_when": "房源是组屋（HDB），整套或单间；用户是外籍",
+    "does_not_apply_when": "私宅/公寓、有地住宅、学生宿舍",
+    "page_updated": "未标注",
+    "verified_on": "2026-11-28",
+    "next_step": {
+      "title": "HDB 非公民配额查询（这套组屋能否租给外籍）",
+      "url": "https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/",
+      "type": "official"
+    },
+    "keywords": ["组屋", "HDB", "隔断", "最短租期", "外籍"]
+  },
+  {
+    "id": "sg-judiciary-small-claims-tenancy",
+    "title": "File a small claim",
+    "url": "https://www.judiciary.gov.sg/civil/file-small-claim",
+    "type": "official",
+    "region": "SG",
+    "topic": "押金被扣、租约纠纷去哪说理",
+    "supports": "小额索偿法庭受理租期不超过 2 年的住宅租约纠纷，索赔上限 2 万新币（双方签署同意备忘录可到 3 万）。此类案件不能请律师代理。",
+    "applies_when": "已发生纠纷（押金被扣、对方违约），金额在限内",
+    "does_not_apply_when": "还在看房阶段；商业租赁；金额超限",
+    "page_updated": "2021-07-23",
+    "verified_on": "2026-11-28",
+    "next_step": {
+      "title": "哪些案子能申请小额索偿",
+      "url": "https://www.judiciary.gov.sg/civil/cases-eligible-small-claim",
+      "type": "official"
+    },
+    "keywords": ["扣押金", "不退押金", "押金不退", "追回押金", "小额索偿", "小额法庭"]
+  }
+]
