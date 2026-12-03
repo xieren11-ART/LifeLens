@@ -15,10 +15,15 @@ type SubPage = 'contract' | 'chat' | null
 type PageProps = {
   onOpenContract?: () => void
   onOpenChatAnalysis?: () => void
+  onOpenSearch?: () => void
 }
 const PAGE_OF: Record<Exclude<NavId, 'search'>, (props: PageProps) => JSX.Element> = {
-  scan: ({ onOpenContract, onOpenChatAnalysis }) => (
-    <Assistant onOpenContract={onOpenContract} onOpenChatAnalysis={onOpenChatAnalysis} />
+  scan: ({ onOpenContract, onOpenChatAnalysis, onOpenSearch }) => (
+    <Assistant
+      onOpenContract={onOpenContract}
+      onOpenChatAnalysis={onOpenChatAnalysis}
+      onOpenSearch={onOpenSearch}
+    />
   ),
   people: () => <LifeHub />,
   bookmark: () => <Favorites />,
@@ -58,6 +63,7 @@ export function InteractiveApp({ initial = 'search' }: { initial?: NavId }) {
           key={tab}
           onOpenContract={() => setSubPage('contract')}
           onOpenChatAnalysis={() => setSubPage('chat')}
+          onOpenSearch={() => navigate('search')}
         />
       ) : null}
     </PhoneFrame>

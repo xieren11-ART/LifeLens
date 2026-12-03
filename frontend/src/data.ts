@@ -29,7 +29,7 @@ export const FAVORITE_LISTING: FavoriteListing = {
   id: 'fav-1',
   price: 'S$950 / 月',
   location: 'Clementi',
-  pending: '5项待确认信息',
+  pending: '5 项信息待确认',
   viewing: '未安排看房',
   action: '继续核实',
 }
@@ -233,10 +233,10 @@ export interface AssistantTool {
 }
 
 export const ASSISTANT_TOOLS: AssistantTool[] = [
-  { id: 'listing', title: '房源分析', subtitle: '发现信息盲区', icon: 'home' },
-  { id: 'chat', title: '沟通分析', subtitle: '识别决策压力', icon: 'chat' },
-  { id: 'contract', title: '合同鉴别', subtitle: '理解重要条款', icon: 'file' },
-  { id: 'viewing', title: '看房辅助', subtitle: '生成检查清单', icon: 'checklist' },
+  { id: 'listing', title: '房源搜索', subtitle: '跨平台综合信息，\n辅助高效选房', icon: 'home' },
+  { id: 'chat', title: '沟通分析', subtitle: '识别中介话术，\n减轻决策压力', icon: 'chat' },
+  { id: 'contract', title: '合同鉴别', subtitle: '理解重要条款，\n规避潜在风险', icon: 'file' },
+  { id: 'viewing', title: '看房辅助', subtitle: '发现信息盲区，\n生成检查清单', icon: 'checklist' },
 ]
 
 // 用户在沟通分析中选择的本地截图：object URL 仅用于预览，不来自后端。

@@ -37,7 +37,8 @@ function historyText(advice: Advice) {
   return advice.points.map(p => p.text + '（' + p.sources.map(s => s.title).join('、') + '）').join('\n').slice(0, 1600)
 }
 
-const portrait = new URL('../assets/liu-kanshan.png', import.meta.url).href
+const luluRound = new URL('../assets/lulu-circle.png', import.meta.url).href
+const luluSquare = new URL('../assets/lulu-square.png', import.meta.url).href
 const suggestions = ['有空调吗？', '哪些能做饭？', '哪些包水电？']
 
 function KanshanLauncher({ panelId, open, launch }: { panelId: string; open: boolean; launch: () => void }) {
@@ -90,8 +91,8 @@ function KanshanLauncher({ panelId, open, launch }: { panelId: string; open: boo
         place(rect.left + step[0], rect.top + step[1])
       }}
       title="拖动或用方向键移动，点击打开" aria-controls={panelId}
-      aria-haspopup="dialog" aria-expanded={open} aria-label="打开刘看山房源助手">
-      <img src={portrait} alt="" draggable={false} /><span>问看山</span>
+      aria-haspopup="dialog" aria-expanded={open} aria-label="打开 Lulu 房源助手">
+      <img src={luluRound} alt="" draggable={false} />
     </button>
   </div>
 }
@@ -200,9 +201,9 @@ export function RentalFollowUp({ batchId, hasListings, knowledgeEnabled, initial
       aria-labelledby={panelId + '-title'} onClose={() => setOpen(false)}
       onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); panel.current?.close() } }}>
       <header className="kanshan-header">
-        <img src={portrait} alt="" />
-        <div><p>LifeLens 房源助手</p><h2 id={panelId + '-title'}>刘看山</h2></div>
-        <button type="button" className="kanshan-minimize" aria-label="收起刘看山助手"
+        <img src={luluSquare} alt="" />
+        <div><p>LifeLens 房源助手</p><h2 id={panelId + '-title'}>Lulu</h2></div>
+        <button type="button" className="kanshan-minimize" aria-label="收起 Lulu 助手"
           onClick={() => panel.current?.close()}><span aria-hidden="true">−</span></button>
       </header>
       <div className="kanshan-log" ref={log}>
@@ -219,7 +220,7 @@ export function RentalFollowUp({ batchId, hasListings, knowledgeEnabled, initial
           {pendingQuestion && <article className="chat-turn"><h3>{pendingQuestion}</h3>
             <p role="status">正在查找依据…</p></article>}
         </> : <div className="kanshan-welcome">
-          <h3>{searchPending ? '正在查找房源…' : searchFinished ? '这次还没有可追问的房源' : '先找房，再问看山'}</h3>
+          <h3>{searchPending ? '正在查找房源…' : searchFinished ? '这次还没有可追问的房源' : '先找房，再问 Lulu'}</h3>
           <p>搜到房源后，可以在这里核对每间房的空调、做饭和水电条件。</p>
           {!searchPending && <button type="button" className="kanshan-search" onClick={goToSearch}>
             {searchFinished ? '调整搜索条件' : '去搜索房源'} <span aria-hidden="true">→</span></button>}

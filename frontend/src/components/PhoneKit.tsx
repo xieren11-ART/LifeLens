@@ -1,22 +1,24 @@
 import type { ReactNode } from 'react'
 import { COLORS } from '../data'
-import {
-  IconSearch,
-  IconScan,
-  IconPeople,
-  IconBookmark,
-  IconProfile,
-  IconChevronLeft,
-} from './Icons'
+import { IconChevronLeft } from './Icons'
 
 export type NavId = 'search' | 'scan' | 'people' | 'bookmark' | 'profile'
 
-const NAV_ITEMS: { id: NavId; label: string; Icon: typeof IconSearch }[] = [
-  { id: 'search', label: '搜索', Icon: IconSearch },
-  { id: 'people', label: '互助', Icon: IconPeople },
-  { id: 'scan', label: '助手', Icon: IconScan },
-  { id: 'bookmark', label: '收藏', Icon: IconBookmark },
-  { id: 'profile', label: '我的', Icon: IconProfile },
+// 底部栏五个图标均取自 Frame 8 设计稿提供的素材，保持一致的灰蓝色与线宽。
+const NAV_ICONS: Record<Exclude<NavId, 'scan'>, string> = {
+  search: new URL('../assets/nav-search.png', import.meta.url).href,
+  people: new URL('../assets/nav-people.png', import.meta.url).href,
+  bookmark: new URL('../assets/nav-bookmark.png', import.meta.url).href,
+  profile: new URL('../assets/nav-profile.png', import.meta.url).href,
+}
+const NAV_ASSISTANT = new URL('../assets/nav-assistant.png', import.meta.url).href
+
+const NAV_ITEMS: { id: NavId; label: string }[] = [
+  { id: 'search', label: '搜索' },
+  { id: 'people', label: '互助' },
+  { id: 'scan', label: '助手' },
+  { id: 'bookmark', label: '收藏' },
+  { id: 'profile', label: '我的' },
 ]
 
 // 手机画板：402 × 909，来自 Page 3 设计稿
@@ -58,15 +60,21 @@ export function BottomNav({ active, onNavigate }: { active: NavId; onNavigate?: 
     <nav className="bottom-nav" aria-label="底部导航">
       <div className="nav-rule" />
       <div className="nav-row">
-        {NAV_ITEMS.map(({ id, label, Icon }) => (
+        {NAV_ITEMS.map(({ id, label }) => (
           <button
             type="button"
-            className={`nav-item ${id === active ? 'active' : ''}`}
+            className={`nav-item ${id === active ? 'active' : ''} ${id === 'scan' ? 'nav-item--assistant' : ''}`}
             key={id}
             onClick={() => onNavigate?.(id)}
             aria-current={id === active ? 'page' : undefined}
           >
-            <Icon size={24} color={id === active ? COLORS.blue : COLORS.quiet} />
+            {id === 'scan' ? (
+              <span className="nav-assistant-fab" aria-hidden="true">
+                <img src={NAV_ASSISTANT} alt="" />
+              </span>
+            ) : (
+              <img className="nav-icon" src={NAV_ICONS[id]} alt="" aria-hidden="true" />
+            )}
             <span>{label}</span>
           </button>
         ))}

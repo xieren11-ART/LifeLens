@@ -10,7 +10,6 @@ import type { ChatMessage, ScreenshotImage } from '../data'
 import {
   IconChevronLeft,
   IconVideo,
-  IconScan,
   IconPlus,
   IconSend,
   IconClose,
@@ -26,6 +25,8 @@ const NEXT_MODE: Record<Mode, Mode> = {
   medium: 'detailed',
   detailed: 'rest',
 }
+
+const luluRound = new URL('../assets/lulu-circle.png', import.meta.url).href
 
 // WhatsApp 场景：展示「沟通分析」对用户上传聊天截图的分析结果。
 // 不再是助手在聊天中主动提醒；resultMode 下分析完成后直接从轻提醒开始展示，
@@ -210,7 +211,7 @@ export function WhatsAppScene({
           aria-label={resultMode ? '上下拖动改变位置，点击查看分析结果' : '上下拖动改变位置，点击切换助手提醒状态'}
           title={resultMode ? '上下拖动可改变位置 · 点击查看分析结果' : '上下拖动可改变位置 · 点击切换状态'}
         >
-          <IconScan size={24} color="#FFFFFF" />
+          <img src={luluRound} alt="" draggable={false} />
         </button>
 
         {/* 轻提醒：跟随蓝色圆点浮动，覆盖在聊天内容之上；点蓝框任意处展开次具体信息 */}

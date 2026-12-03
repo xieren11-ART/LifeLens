@@ -2,29 +2,58 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { isListing, ListingResults, type ResultAlert, type ReviewCounts } from './CandidateReviews'
 import { XiaohongshuNotes, isXiaohongshuAlert } from './XiaohongshuNotes'
 import { AdviceBody, RentalFollowUp, type Advice } from './RentalFollowUp'
-import { COLORS, PLATFORMS, SAMPLE_QUERY } from '../data'
+import { COLORS, PLATFORMS, SAMPLE_QUERY, PROFILE_PLAN } from '../data'
 import type { PlatformId } from '../data'
 import {
   IconFilter,
-  IconChevron,
   IconHistory,
   IconFile,
   IconPlus,
-  IconPin,
   IconCheckBold,
-  PlatformMark,
 } from './Icons'
 
 import { findCenter, type Place } from '../map/locations'
 
 const AreaMap = lazy(() => import('../map/AreaMap'))
 
+// 检索来源 logo：四个真实品牌图标，按平台 ID 对应来源区四行
+const SOURCE_LOGOS: Record<PlatformId, string> = {
+  propertyguru: new URL('../assets/source-propertyguru.png', import.meta.url).href,
+  maps: new URL('../assets/source-onemap.png', import.meta.url).href,
+  xhs: new URL('../assets/source-xhs.png', import.meta.url).href,
+  zhihu: new URL('../assets/source-zhihu.png', import.meta.url).href,
+}
+
 type HomeState = 'empty' | 'typed' | 'recognized'
 
-const stateLabel: Record<HomeState, string> = {
-  empty: '待输入',
-  typed: '已输入待识别',
-  recognized: '已识别',
+// 顶部复用助手页同一套 LifeLens 字标与「拿放大镜看房」的 Lulu，不重新生成素材
+const BRAND_WORDMARK = new URL('../assets/logo-assistant.png', import.meta.url).href
+const BRAND_MASCOT = new URL('../assets/fav-mascot-candidate.png', import.meta.url).href
+
+// 个人档案里目前只有学校字段（Singapore · NUS · 硕士），没有预算/通勤偏好，
+// 因此快捷示例只按学校动态生成，其余保持通用表述，避免出现 NTU / NUS 不一致。
+const SCHOOL = (PROFILE_PLAN.profile.split('·')[1] || 'NUS').trim()
+const QUICK_QUERIES = [
+  `${SCHOOL} 附近的单间`,
+  '月租 S$1200 以内',
+  '通勤 30 分钟以内',
+  '适合学生的合租房',
+]
+
+const SOURCE_DESC: Record<PlatformId, string> = {
+  propertyguru: '房源与租金信息',
+  maps: '学校、租房区域与周边设施',
+  xhs: '当地生活体验与租房攻略',
+  zhihu: '租房经验与知识库',
+}
+
+function SearchGlyph({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" />
+    </svg>
+  )
 }
 
 function selectedSources(checked: Record<PlatformId, boolean>): string[] {
@@ -274,44 +303,56 @@ export function SearchHome({ initial = 'empty', mapPlace }: { initial?: HomeStat
         <div className="home-content" ref={contentRef}>
           <div className="home-heading">
             <header className="home-header">
-              <span className="brand">LifeLens</span>
+              <span className="home-wordmark-wrap">
+                <img className="home-wordmark" src={BRAND_WORDMARK} alt="LifeLens" />
+              </span>
               <button className="history-btn" aria-label="历史记录">
-                <IconHistory size={23} color={COLORS.muted} />
+                <IconHistory size={21} color={COLORS.muted} />
               </button>
             </header>
             <div className="home-intro">
-              <h1>发现你的新生活</h1>
-              <p>从多个信息渠道，探索更多可能。</p>
+              <div className="home-intro-copy">
+                <h1>发现你的新生活</h1>
+                <p>从多个信息渠道，探索更多可能。</p>
+              </div>
+              <img className="home-intro-mascot" src={BRAND_MASCOT} alt="" aria-hidden="true" />
             </div>
           </div>
 
           <section className="search-block">
             <div className={`composer ${recognized ? 'recognized' : ''}`}>
+              <div className="composer-head">
+                <span className="composer-guide">告诉 Lulu 你的租房需求</span>
+                {recognized && (
+                  <button className="filter-btn" disabled={pending} onClick={() => { input.current?.focus(); input.current?.select() }}>
+                    <IconFilter size={15} color={COLORS.muted} />
+                    <span>修改需求</span>
+                  </button>
+                )}
+              </div>
               <textarea
                 className="query-textarea"
                 ref={input}
                 value={query}
                 onChange={(e) => handleInput(e.target.value)}
-                placeholder="例如：帮我找 NTU 附近、月租不超过 1200 新币的单间"
+                placeholder={`例如：帮我找 ${SCHOOL} 附近、月租 1200 新币以内的单间`}
                 aria-label="描述你的租房需求"
                 rows={2}
               />
-              <div className="composer-actions">
-                {recognized && (
-                  <button className="filter-btn" disabled={pending} onClick={() => { input.current?.focus(); input.current?.select() }}>
-                    <IconFilter size={18} color={COLORS.muted} />
-                    <span>修改需求</span>
-                  </button>
-                )}
-                <button
-                  className={`cta ${state === 'empty' || pending ? 'neutral' : 'primary'}`}
-                  onClick={handleAction}
-                  disabled={pending || !canAnalyze || !anySource}
-                >
-                  <span>{pending ? busyLabel : '开始检索'}</span>
-                  <IconChevron size={15} color={state === 'empty' || pending ? COLORS.body : '#FFFFFF'} />
-                </button>
+              <div className="quick-queries" aria-label="快捷搜索示例">
+                {QUICK_QUERIES.map((item) => (
+                  <button type="button" key={item}
+                    onClick={() => { handleInput(item); input.current?.focus() }}>{item}</button>
+                ))}
               </div>
+              <button
+                className={`cta ${pending ? 'loading' : state === 'empty' ? 'neutral' : 'primary'}`}
+                onClick={handleAction}
+                disabled={pending || !canAnalyze || !anySource}
+              >
+                <SearchGlyph size={18} />
+                <span>{pending ? busyLabel : '开始检索'}</span>
+              </button>
               {!anySource && <p className="composer-notice">请勾选至少一个检索来源。</p>}
               {notice && <p className="composer-notice">{notice}</p>}
             </div>
@@ -327,14 +368,17 @@ export function SearchHome({ initial = 'empty', mapPlace }: { initial?: HomeStat
           {result && <Results result={result} zhihuGuides={zhihuGuides} />}
 
           <section className="sources-block">
-            <h2 className="section-title">检索来源</h2>
+            <div className="sources-head">
+              <h2 className="section-title">检索来源</h2>
+              <span className="source-count">已选择 {Object.values(checked).filter(Boolean).length}/{PLATFORMS.length}</span>
+            </div>
             <div className="source-list">
               {PLATFORMS.map((p) => (
                 <div className="source-row" key={p.id}>
-                  <span className="source-mark">{p.id === 'maps' ? <IconPin size={30} color={COLORS.blue} /> : <PlatformMark platform={p.id} size={32} />}</span>
+                  <span className="source-mark"><img className="source-logo" src={SOURCE_LOGOS[p.id]} alt="" /></span>
                   <div className="source-copy">
                     <strong>{p.id === 'maps' ? '区域地图' : p.name}</strong>
-                    <span>{p.id === 'maps' ? '学校、租房区域与周边设施' : p.purpose}</span>
+                    <span>{SOURCE_DESC[p.id]}</span>
                   </div>
                   <div className="source-actions">
                     <button
@@ -355,15 +399,16 @@ export function SearchHome({ initial = 'empty', mapPlace }: { initial?: HomeStat
                 </div>
               ))}
               <button className="import-row">
-                <IconFile size={24} color={COLORS.blue} />
+                <IconFile size={22} color={COLORS.blue} />
                 <span>导入已有房源</span>
                 <IconPlus size={18} color={COLORS.blue} />
               </button>
             </div>
+            <p className="source-note">保留信息来源，支持查看原始内容</p>
           </section>
         </div>
       </div>
-      <div className="kanshan-dock">
+      <div className={`kanshan-dock${pending || result ? '' : ' dock-hidden'}`}>
         <RentalFollowUp key={result?.batch_id || 'no-listings'} batchId={result?.batch_id}
           hasListings={!!result?.alerts.some(a => !a.reading?.over_budget && (
             ['listing', 'xiaohongshu_listing'].includes(a.sources[0]?.type || '') ||
@@ -372,7 +417,6 @@ export function SearchHome({ initial = 'empty', mapPlace }: { initial?: HomeStat
           initial={result?.summary} searchPending={pending} searchFinished={!!result && !pending}
           onGoToSearch={() => { input.current?.focus(); input.current?.scrollIntoView({ block: 'center' }) }} />
       </div>
-      <span className="state-badge">{stateLabel[state]}</span>
     </div>
   )
 }
