@@ -1,0 +1,174 @@
+[
+  {
+    "id": "sg-cea-rental-scams",
+    "title": "Rental scams",
+    "url": "https://www.cea.gov.sg/consumers/rental-scams/",
+    "type": "official",
+    "region": "SG",
+    "topic": "看房前被要求付款时如何核实",
+    "supports": "对方自称持牌中介时，可以用他广告上或联系用的电话号码在 CEA 公共名册搜索；搜不到中介个人页面，说明该号码没在 CEA 登记。",
+    "deposit_supports": "看房或租房本身不需要先付款，可先和持牌中介实地看房确认房源存在。对先交订金只能提示值得先核实。",
+    "applies_when": "对方自称中介",
+    "does_not_apply_when": "房东自己出租",
+    "page_updated": "2026-06-25",
+    "verified_on": "2026-11-26",
+    "next_step": {
+      "title": "CEA Public Register（名册搜索，不是本条证据页）",
+      "url": "https://eservices.cea.gov.sg/aceas/public-register/",
+      "type": "official"
+    },
+    "keywords": ["订金", "中介", "预付", "付款"]
+  },
+  {
+    "id": "sg-iras-lease-stamp-duty",
+    "title": "Learning the basics for properties (stamp duty)",
+    "url": "https://www.iras.gov.sg/taxes/stamp-duty/for-property/basics-of-stamp-duty-for-property/learning-the-basics-for-properties",
+    "type": "official",
+    "region": "SG",
+    "topic": "签了租约要不要缴印花税、多久内缴",
+    "supports": "租房时签署的租约属于应缴印花税的文件。在新加坡签署的，签署后 14 天内盖章不罚款；在海外签署的，收到新加坡后 30 天内。逾期可被处以最高 4 倍税款的罚款。",
+    "applies_when": "用户拿到租约或准备签约（组屋、私宅、单间都适用）",
+    "does_not_apply_when": "还没签任何文件；问的是买房印花税",
+    "page_updated": "未标注",
+    "verified_on": "2026-11-28",
+    "next_step": {
+      "title": "IRAS：租赁印花税税率与计算（租期 4 年以内为总租金的 0.4%）",
+      "url": "https://www.iras.gov.sg/taxes/stamp-duty/for-property/renting-a-property",
+      "type": "official"
+    },
+    "keywords": ["印花税", "盖章", "租约"]
+  },
+  {
+    "id": "sg-hdb-rental-regulations",
+    "title": "Regulations for Renting a Flat or a Bedroom from Open Market",
+    "url": "https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/regulations",
+    "type": "official",
+    "region": "SG",
+    "topic": "租组屋的硬规定：最短租期、人数上限、哪些房间能租、外籍配额",
+    "supports": "租组屋整套或房间，最短租期 6 个月。4 房式及以上整套最多 8 名租客、最多出租 2 间卧室、总居住人数上限 8。只有 HDB 原始建造的卧室可以出租，隔断房、客厅等其他部分不能当租客卧室。非马来西亚外籍人士租整套组屋受配额限制（邻里 8%、楼栋 11%），租房间不受此限制。",
+    "applies_when": "房源是组屋（HDB），整套或单间；用户是外籍",
+    "does_not_apply_when": "私宅/公寓、有地住宅、学生宿舍",
+    "page_updated": "未标注",
+    "verified_on": "2026-11-28",
+    "next_step": {
+      "title": "HDB 非公民配额查询（这套组屋能否租给外籍）",
+      "url": "https://services2.hdb.gov.sg/webapp/BR12AWNCQuota/",
+      "type": "official"
+    },
+    "keywords": ["组屋", "HDB", "隔断", "最短租期", "外籍"]
+  },
+  {
+    "id": "sg-judiciary-small-claims-tenancy",
+    "title": "File a small claim",
+    "url": "https://www.judiciary.gov.sg/civil/file-small-claim",
+    "type": "official",
+    "region": "SG",
+    "topic": "押金被扣、租约纠纷去哪说理",
+    "supports": "小额索偿法庭受理租期不超过 2 年的住宅租约纠纷，索赔上限 2 万新币（双方签署同意备忘录可到 3 万）。此类案件不能请律师代理。",
+    "applies_when": "已发生纠纷（押金被扣、对方违约），金额在限内",
+    "does_not_apply_when": "还在看房阶段；商业租赁；金额超限",
+    "page_updated": "2021-07-23",
+    "verified_on": "2026-11-28",
+    "next_step": {
+      "title": "哪些案子能申请小额索偿",
+      "url": "https://www.judiciary.gov.sg/civil/cases-eligible-small-claim",
+      "type": "official"
+    },
+    "keywords": ["扣押金", "不退押金", "押金不退", "追回押金", "小额索偿", "小额法庭"]
+  },
+  {
+    "id": "sg-cea-tenancy-agreement-template",
+    "title": "Agreements and checklists (tenancy agreement templates)",
+    "url": "https://www.cea.gov.sg/real-estate-professionals/agreements-and-checklists/",
+    "type": "official",
+    "region": "SG",
+    "topic": "签租约前拿什么对照：CEA 的租约模板与租客核对清单",
+    "supports": "CEA 提供组屋和私宅两份租约模板，以及租客一侧的租房核对清单。模板只是参考，签约双方可以协商修改条款。签之前可以拿模板对照自己的合同，看哪些常见条款缺失或被改动。",
+    "applies_when": "用户拿到合同准备签，或想核对合同条款（组屋、私宅都有模板）",
+    "does_not_apply_when": "想让我们判定合同是否有效或违法；商业租赁",
+    "page_updated": "2026-08-14",
+    "verified_on": "2026-12-02",
+    "next_step": {
+      "title": "CEA：租私宅的步骤与租约模板入口",
+      "url": "https://www.cea.gov.sg/consumers/transacting-on-your-own/renting-or-renting-out-a-private-residential-property/",
+      "type": "official"
+    },
+    "keywords": ["合同", "租约", "条款", "模板"]
+  },
+  {
+    "id": "sg-deposit-return-checklist",
+    "title": "曝光！我在新加坡租房遇到了这些奇葩屋主！（退租时押金被逐项挑刺）",
+    "url": "https://www.sgyezi.com/info/-i2892.html",
+    "type": "experience",
+    "region": "SG",
+    "topic": "押金退还与扣款条件要写清，入住当天留证据",
+    "supports": "网友经验：退租时中介逐项挑刺扣押金（橱柜灰尘、水龙头、窗帘杆、衣柜裂纹），入住时的现状没有拍照就说不清。签合同时写明退还时间、可扣款情形和扣款凭据，入住当天拍照留证。",
+    "applies_when": "合同里有押金条款，或用户准备签约、入住",
+    "does_not_apply_when": "已经发生纠纷想追讨（走小额索偿法庭）；想让我们判定某笔扣款是否合法",
+    "page_updated": "2021-12-20",
+    "verified_on": "2026-12-02",
+    "next_step": {
+      "title": "押金纠纷可申请小额索偿（官方）",
+      "url": "https://www.judiciary.gov.sg/civil/file-small-claim",
+      "type": "official"
+    },
+    "keywords": ["押金退还", "退还押金", "退还时间", "扣款", "扣押金", "退租"]
+  },
+  {
+    "id": "sg-early-termination-notice",
+    "title": "避坑！中国留学生在新加坡租房遇到了糟心事（提前终止被扣全部押金）",
+    "url": "https://www.yan.sg/?p=399190/",
+    "type": "experience",
+    "region": "SG",
+    "topic": "提前解约、通知期、房屋质量问题能否无责终止",
+    "supports": "网友经验：合同没有写房屋质量问题可提前终止，中介坚持提前终止就扣全部押金。签之前核对：提前解约的通知期和费用、哪些情况（如房屋无法居住）可以无责终止、维修费用由谁承担及单次上限。",
+    "applies_when": "合同里有解约、违约或维修条款；租期一年以上",
+    "does_not_apply_when": "问的是法定通知期（没有统一规定，看合同）；想让我们判定条款是否无效",
+    "page_updated": "2023-10-26",
+    "verified_on": "2026-12-02",
+    "next_step": {
+      "title": "对照 CEA 租约模板的终止条款",
+      "url": "https://www.cea.gov.sg/real-estate-professionals/agreements-and-checklists/",
+      "type": "official"
+    },
+    "keywords": ["提前终止", "提前解约", "解约", "通知期", "违约", "终止合同", "维修"]
+  },
+  {
+    "id": "sg-house-rules-utilities",
+    "title": "新加坡组屋二房东的十四条规则（口头规则与管理费）",
+    "url": "https://m.toutiao.com/article/7705006378863247898",
+    "type": "experience",
+    "region": "SG",
+    "topic": "水电分摊、管理费、口头规则要写进合同",
+    "supports": "网友经验：二房东给的两页规则没写「管理费」却每月多收 100 新币，水电按人头分摊，晚归铁门反锁等规则只口头说。签之前把水电分摊方式、各项费用名目、作息与访客规则全部写进合同，口头约定不算。",
+    "applies_when": "合租、二房东、组屋单间；合同附有「房屋规则」",
+    "does_not_apply_when": "整租私宅无合租；想让我们判定二房东是否违规（组屋出租规则见 HDB 记录）",
+    "page_updated": "2026-11",
+    "verified_on": "2026-12-02",
+    "next_step": {
+      "title": "组屋出租规则：哪些房间能租、人数上限（官方）",
+      "url": "https://www.hdb.gov.sg/renting-a-flat/renting-from-open-market/regulations",
+      "type": "official"
+    },
+    "keywords": ["分摊", "管理费", "水电费", "房屋规则", "二房东", "口头"]
+  },
+  {
+    "id": "sg-occupants-visitors-rules",
+    "title": "曝光：在新加坡签合同后，房东才告知我屋内还有两名男性",
+    "url": "https://www.shicheng.news/zh-hant/v/BnEnp",
+    "type": "experience",
+    "region": "SG",
+    "topic": "同住人员、卫生间使用、访客规则要写进合同",
+    "supports": "网友经验：签约前口头确认只有女性同住，签约后房东陆续改口，两天后退租押金不退。把同住人员名单、卫生间使用、房东是否进入公共空间、访客规则写进合同或聊天记录，信息一变就书面确认并截图。",
+    "applies_when": "与房东或他人合租；签约前",
+    "does_not_apply_when": "整租；想让我们判定房东是否违约",
+    "page_updated": "2020-09-11",
+    "verified_on": "2026-12-02",
+    "next_step": {
+      "title": "对照 CEA 租约模板的租客与使用条款",
+      "url": "https://www.cea.gov.sg/real-estate-professionals/agreements-and-checklists/",
+      "type": "official"
+    },
+    "keywords": ["同住", "室友", "访客", "合租", "卫生间", "房东住"]
+  }
+]

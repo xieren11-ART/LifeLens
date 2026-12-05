@@ -1,0 +1,14 @@
+{
+  "handover": {
+    "type": "zhihu",
+    "title": "入住交接与押金扣款 · 牧一淡的经验",
+    "url": "https://www.zhihu.com/en/answer/1875806367",
+    "note": "入住时拍下已有损坏，请房东书面确认。签约前可以问：退租扣款时，双方按哪份交接清单核对？"
+  },
+  "repairs": {
+    "type": "zhihu",
+    "title": "空调保养与小额维修 · Xin 的经验",
+    "url": "https://www.zhihu.com/en/answer/952344330",
+    "note": "问清空调由谁安排保养、谁付费；如果小额维修由租客承担，每次上限是多少，超出部分由谁付？"
+  }
+}
